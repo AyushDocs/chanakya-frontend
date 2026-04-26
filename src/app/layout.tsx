@@ -1,9 +1,9 @@
-import "~/styles/globals.css";
-
+import "@/styles/globals.css";
+import "@rainbow-me/rainbowkit/styles.css";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
-
-import { TRPCReactProvider } from "~/trpc/react";
+import { headers } from "next/headers";
+import Providers from "./providers";
 
 export const metadata: Metadata = {
 	title: "Create T3 App",
@@ -16,13 +16,17 @@ const geist = Geist({
 	variable: "--font-geist-sans",
 });
 
-export default function RootLayout({
-	children,
-}: Readonly<{ children: React.ReactNode }>) {
+type Props = Readonly<{
+	children: React.ReactNode;
+}>;
+
+export default async function RootLayout(props: Props) {
+	const headersList = await headers();
+	const cookie = headersList.get("cookie");
 	return (
 		<html className={`${geist.variable}`} lang="en">
 			<body>
-				<TRPCReactProvider>{children}</TRPCReactProvider>
+				<Providers cookie={cookie}>{props.children}</Providers>
 			</body>
 		</html>
 	);

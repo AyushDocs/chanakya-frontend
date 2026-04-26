@@ -1,0 +1,55 @@
+"use client";
+
+import { formatUnits } from "viem";
+import { useAccount, useBalance, useEnsName } from "wagmi";
+
+export default function Profile() {
+	const { address, chain } = useAccount();
+
+	const { data } = useBalance({
+		address,
+	});
+
+	const ens = useEnsName({
+		address,
+	});
+
+	return (
+		<div className="mb-32 grid text-center lg:mb-0 lg:w-full lg:max-w-5xl lg:grid-cols-4 lg:text-left">
+			<div className="group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30">
+				<h2 className="mb-3 font-semibold text-2xl">Wallet address</h2>
+				<p className="m-0 w-[30ch] text-sm opacity-50">
+					{(address as string) || ""}
+				</p>
+			</div>
+
+			<div className="group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30">
+				<h2 className={`mb-3 font-semibold text-2xl`}>Network</h2>
+				<p className={`m-0 max-w-[30ch] text-sm opacity-50`}>
+					{chain?.name || ""}
+				</p>
+			</div>
+
+			<div className="group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30">
+				<h2 className={`mb-3 font-semibold text-2xl`}>Balance</h2>
+				<div className={`m-0 max-w-[30ch] text-sm opacity-50`}>
+					{data ? (
+						<p>
+							{Number(formatUnits(data.value, data.decimals)).toFixed(4)}{" "}
+							{data.symbol}
+						</p>
+					) : (
+						<div />
+					)}
+				</div>
+			</div>
+
+			<div className="group rounded-lg border border-transparent px-5 py-4 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:dark:border-neutral-700 hover:dark:bg-neutral-800/30">
+				<h2 className={`mb-3 font-semibold text-2xl`}>EnsName</h2>
+				<p className={`m-0 max-w-[30ch] text-balance text-sm opacity-50`}>
+					{ens.data || ""}
+				</p>
+			</div>
+		</div>
+	);
+}
